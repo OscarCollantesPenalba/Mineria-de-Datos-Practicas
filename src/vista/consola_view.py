@@ -51,3 +51,9 @@ class ConsolaView:
             else:
                 print("  ", end="")
                 self.run(mejor, metrica)
+
+    # --- Práctica 4 (streaming) ---
+
+    def flujo(self, dstream):
+        """Operación de salida del DStream: imprime cada micro-lote tal como llega."""
+        dstream.pprint()

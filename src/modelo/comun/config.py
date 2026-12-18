@@ -127,5 +127,13 @@ EXPERIMENTO_GMM_EJ9 = "gmm_tipo_dia"         # Ej9: Gaussian Mixture sobre todas
 #=================== PRÁCTICA 4 - Streaming en tiempo real ==============================
 #========================================================================================
 
+# --- Simulador (simulador/datos.py, no se modifica) ---
+STREAM_HOST = "localhost"
+STREAM_PUERTO = 8080
+
+# --- StreamingContext ---
+SEGUNDOS_MICROLOTE = 10          # cada cuántos segundos se agrupan los mensajes en un micro-lote
+UMBRAL_LOTES_VACIOS = 3          # micro-lotes vacíos seguidos para dar el flujo por terminado
+
 # --- Tipo de cambio en tiempo real (yfinance) ---
 TICKER_EURUSD = "EURUSD=X"
