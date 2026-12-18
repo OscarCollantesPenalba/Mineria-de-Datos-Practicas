@@ -122,3 +122,10 @@ EXPERIMENTO_KMEANS_BBVA = "kmeans_BBVA"    # Ej2: búsqueda con Hyperopt
 EXPERIMENTO_EJ5 = "kmeans_BBVA_variacion"  # Ej5: misma búsqueda con otras columnas
 EXPERIMENTO_KMEANS_EJ9 = "kmeans_tipo_dia"   # Ej9: KMeans sobre todas las empresas
 EXPERIMENTO_GMM_EJ9 = "gmm_tipo_dia"         # Ej9: Gaussian Mixture sobre todas las empresas
+
+#========================================================================================
+#=================== PRÁCTICA 4 - Streaming en tiempo real ==============================
+#========================================================================================
+
+# --- Tipo de cambio en tiempo real (yfinance) ---
+TICKER_EURUSD = "EURUSD=X"
