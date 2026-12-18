@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+.env
+spark-warehouse/
+data/spark-warehouse/
+metastore_db/
+derby.log
+# Se regeneran al ejecutar el proyecto (python main.py <modulo>)
+data/lake/
+mlruns/
+mlflow.db
+# La gold exportada (data/export/gold) SÍ se versiona: es la fuente de Power BI (P2)
+# y la entrada de los modelos (P3). Se excluyen solo los ficheros auxiliares de Spark.
+data/**/*.crc
+data/**/_SUCCESS
