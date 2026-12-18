@@ -25,20 +25,25 @@ def conectar_socket(ssc, host, puerto):
 def crear_detector_inactividad(umbral):
     """Contador de micro-lotes vacíos.
     Devuelve (estado, contar):
-    - estado: diccionario con el contador de lotes vacíos seguidos y la bandera "parar".
-    - contar(rdd): función para foreachRDD; si el micro-lote viene vacío suma 1 al contador,
-      si trae datos lo pone a 0. Al llegar al umbral activa la bandera.
+    - estado: diccionario con la bandera "iniciado" (ya han llegado datos), el contador de
+      lotes vacíos seguidos y la bandera "parar".
+    - contar(rdd): función para foreachRDD. Si el micro-lote trae datos, marca el flujo como
+      iniciado y pone el contador a 0; si viene vacío y el flujo ya se había iniciado, suma 1.
+      Al llegar al umbral activa la bandera "parar".
+    Los lotes vacíos de antes de la primera llegada de datos no cuentan: así, si el simulador
+    tarda en arrancar o en conectarse, el flujo no se da por terminado antes de empezar.
     La bandera solo se activa aquí: el contexto se para desde el hilo principal
     (esperar_fin + parar), nunca dentro del foreachRDD."""
-    estado = {"vacios": 0, "parar": False}
+    estado = {"iniciado": False, "vacios": 0, "parar": False}
 
     def contar(rdd):
-        if rdd.isEmpty():
+        if not rdd.isEmpty():
+            estado["iniciado"] = True
+            estado["vacios"] = 0
+        elif estado["iniciado"]:
             estado["vacios"] += 1
             if estado["vacios"] >= umbral:
                 estado["parar"] = True
-        else:
-            estado["vacios"] = 0
 
     return estado, contar
 

@@ -37,8 +37,9 @@ class StreamingController(BaseController):
         lineas = conectar_socket(ssc, config.STREAM_HOST, config.STREAM_PUERTO)
         # Operación de salida: muestra cada micro-lote tal como llega (texto JSON).
         self.view.flujo(lineas)
-        # Detección de inactividad: si llegan UMBRAL_LOTES_VACIOS micro-lotes vacíos seguidos,
-        # el flujo se da por terminado (el simulador no envía datos indefinidamente).
+        # Detección de inactividad: una vez han empezado a llegar datos, si llegan
+        # UMBRAL_LOTES_VACIOS micro-lotes vacíos seguidos el flujo se da por terminado
+        # (el simulador no envía datos indefinidamente).
         estado, contar_vacios = crear_detector_inactividad(config.UMBRAL_LOTES_VACIOS)
         lineas.foreachRDD(contar_vacios)
         esperar_fin(ssc, estado)
