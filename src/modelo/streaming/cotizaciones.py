@@ -7,7 +7,7 @@ from pyspark.sql.types import (DoubleType, IntegerType, LongType, StringType, St
 from src.modelo.streaming.enriquecimiento import momento_lectura, tipo_cambio_eurusd
 
 
-# Usado en: P4 Ej3
+# Usado en: P4 Ej3, Ej4, Ej5
 def esquema_cotizacion():
     """Esquema de cada mensaje del simulador. Fija el tipo de cada campo: los valores "null"
     que llegan como texto se convierten directamente a nulo."""
@@ -20,7 +20,7 @@ def esquema_cotizacion():
     ])
 
 
-# Usado en: P4 Ej3
+# Usado en: P4 Ej3, Ej4, Ej5
 def esquema_enriquecido():
     """Esquema del DataFrame final: los campos del mensaje + micro-lote en que llegó +
     momento de la lectura + tipo de cambio EUR/USD en ese momento."""
@@ -30,16 +30,17 @@ def esquema_enriquecido():
         StructField("hora", StringType(), True),         # HH:MM:SS
         StructField("dia_semana", IntegerType(), True),  # 0 = lunes, ..., 6 = domingo
         StructField("eur_usd", DoubleType(), True),      # dólares por euro al recibir el micro-lote
+        StructField("orden", IntegerType(), True),       # orden de llegada de la cotización (1, 2, ...)
     ])
 
 
-# Usado en: P4 Ej3
+# Usado en: P4 Ej3, Ej4, Ej5
 def leer_microlote(spark, rdd):
     """Micro-lote (RDD de líneas JSON, una por mensaje) -> DataFrame con el esquema fijado."""
     return spark.read.schema(esquema_cotizacion()).json(rdd)
 
 
-# Usado en: P4 Ej3
+# Usado en: P4 Ej3, Ej4, Ej5
 def enriquecer(df, lote, eur_usd, momento):
     """Añade a cada cotización del micro-lote el nº de lote, la fecha, la hora y el día de la
     semana de la lectura y el tipo de cambio EUR/USD de ese momento (iguales para todo el lote)."""
@@ -50,7 +51,7 @@ def enriquecer(df, lote, eur_usd, momento):
               .withColumn("eur_usd", lit(eur_usd).cast(DoubleType())))
 
 
-# Usado en: P4 Ej3
+# Usado en: P4 Ej3, Ej4, Ej5
 def crear_recolector(spark, ticker_eurusd):
     """Recolector de cotizaciones para foreachRDD.
     Devuelve (filas, procesar):
@@ -74,8 +75,10 @@ def crear_recolector(spark, ticker_eurusd):
     return filas, procesar
 
 
-# Usado en: P4 Ej3
+# Usado en: P4 Ej3, Ej4, Ej5
 def consolidar(spark, filas):
     """DataFrame con todas las cotizaciones recibidas en el flujo (independiente del receiver:
-    se crea a partir de las filas ya recogidas en el driver)."""
-    return spark.createDataFrame(filas, esquema_enriquecido())
+    se crea a partir de las filas ya recogidas en el driver). Se numera cada fila en el orden
+    en que llegó (columna orden), que hace falta para saber cuál es la primera y la última."""
+    numeradas = [tuple(fila) + (i,) for i, fila in enumerate(filas, start=1)]
+    return spark.createDataFrame(numeradas, esquema_enriquecido())

@@ -137,3 +137,8 @@ UMBRAL_LOTES_VACIOS = 3          # micro-lotes vacíos seguidos para dar el fluj
 
 # --- Tipo de cambio en tiempo real (yfinance) ---
 TICKER_EURUSD = "EURUSD=X"
+
+# --- Cotizaciones del flujo en el data lake (Ej5) ---
+BRONZE_STREAMING = (LAKE_DIR / "bronze" / "streaming").as_posix()
+SILVER_STREAMING = (LAKE_DIR / "silver" / "streaming").as_posix()
+GOLD_SESION_STREAMING = (LAKE_DIR / "gold" / "sesion_streaming").as_posix()
